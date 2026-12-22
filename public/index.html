@@ -9,8 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap">
 <style>
 /* cut paper: flat saturated fields, speckled print grain, wide geometric lettering */
-:root{color-scheme:light dark;--bg:light-dark(#f4c9bf,#15233f);--ink:light-dark(#1c2b33,#f7f0df);--soft:light-dark(#5a454a,#b9c4da);--line:light-dark(#1c2b3333,#f7f0df33);--panel:light-dark(#fbf6e9,#20345c);--band:light-dark(#83a9d6,#1f4c98);--hot:light-dark(#c8371b,#ffc93c);--onhot:light-dark(#fff,#1c2b33);--tint:light-dark(#fbe08a,#20345c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:light-dark(#f4c9bf,#15233f);--ink:light-dark(#1c2b33,#f7f0df);--soft:light-dark(#5a454a,#b9c4da);--line:light-dark(#1c2b3333,#f7f0df33);--panel:light-dark(#fbf6e9,#20345c);--band:light-dark(#83a9d6,#1f4c98);--hot:light-dark(#c8371b,#ffc93c);--onhot:light-dark(#fff,#1c2b33);--tint:light-dark(#fbe08a,#20345c)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Jost,Futura,'Century Gothic',system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.1;margin:0;font-weight:500;letter-spacing:.015em;overflow-wrap:anywhere}
@@ -36,7 +35,9 @@ textarea{resize:vertical;display:block}
 #scene{position:absolute;right:0;top:-14px;width:min(56%,520px);z-index:-1}#scene svg{display:block;width:100%}
 .top .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:clamp(84px,13vw,128px);margin-bottom:14px}
 .top h1{font-size:clamp(34px,6.4vw,60px);letter-spacing:.03em;line-height:1;max-width:5.5em}
-.top .acct{background:var(--panel)}.small .bar{min-height:56px;margin:0}.small h1{font-size:28px;max-width:none}.small #scene{width:230px;top:-6px}.small{padding-block:12px}
+.top .acct{background:var(--panel)}.pic:has(img)::after{display:none}.pic:has(img){z-index:1}
+@media(min-width:641px){#scene{right:118px}.top.small #scene{right:140px}}@media(max-width:640px){#scene{top:46px}.small #scene{display:none}.bar{min-height:112px!important}.small .bar{min-height:56px!important}}
+.small .bar{min-height:56px;margin:0}.small h1{font-size:28px;max-width:none}.small #scene{width:230px;top:-6px}.small{padding-block:12px}
 .bar .row{align-self:flex-start}
 .bar .row{flex-wrap:nowrap}
 #drop{background:var(--panel);border:2px solid transparent;border-radius:10px;padding:12px}
