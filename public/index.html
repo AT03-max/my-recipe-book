@@ -118,12 +118,12 @@ main{padding-block:24px 72px}
 .cook h3{font-size:25px}.cook h4{margin:18px 0 4px;font-size:17px}
 .ing{background:var(--tint);border-radius:10px;padding:22px}.ing .soft{color:inherit}
 .step2{display:flex;align-items:center;gap:10px;margin:12px 0 8px}.step2 button{width:44px;padding:0;font-size:20px}
-.unit{display:flex;border:2px solid var(--ink);border-radius:8px;overflow:hidden;margin:4px 0 12px}.unit button{flex:1;border:0;border-radius:0;padding:6px 4px;font-size:16px;letter-spacing:.01em}.unit button+button{border-left:2px solid var(--ink)}.unit button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.unit button:focus-visible{outline-offset:-5px}
+.ing{container-type:inline-size;position:relative}.unit select:focus-visible{outline:2px solid #1c2b3355;outline-offset:0}.ing .unit{display:block;margin-left:auto;padding:0;border:0}.unit select{appearance:none;-webkit-appearance:none;field-sizing:content;width:auto;min-height:44px;padding:4px 20px 4px 6px;border:0;border-radius:6px;font-size:16px;color:#5b5232;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235b5232' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 4px center}.unit select:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}.unit option{color:#1c2b33;background:#fbf6e9}@container(max-width:345px){.ing .unit{position:absolute;right:18px;top:14px}}
 .ing label{display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
 .ing input{width:20px;height:20px;min-height:0;flex:none;margin:2px 0 0;accent-color:var(--hot)}
 .ing input:checked+span{text-decoration:line-through;color:var(--soft)}
 .mhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.sec{margin-top:26px}.sec summary{display:flex;align-items:center;gap:12px;min-height:48px;padding:14px 0 6px;border-top:4px solid #83a9d6;font-size:22px;font-weight:500;cursor:pointer;list-style:none}.sec summary::-webkit-details-marker{display:none}
+.steps .hint{margin:6px 0 0;font-size:16px}.sec{margin-top:18px}.sec summary{display:flex;align-items:center;gap:12px;min-height:48px;padding:14px 0 6px;border-top:4px solid #83a9d6;font-size:22px;font-weight:500;cursor:pointer;list-style:none}.sec summary::-webkit-details-marker{display:none}
 .sec summary::after{content:"";margin-left:auto;margin-right:6px;width:10px;height:10px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);flex:none}.sec[open] summary::after{transform:rotate(-135deg)}
 .sec small{font-size:15px;font-weight:400;color:var(--soft)}
 .st{display:grid;grid-template-columns:52px minmax(0,1fr);margin:6px 0;padding:8px 0;font-size:18px;transition:opacity .2s}
@@ -333,9 +333,10 @@ const recall=id=>{const p=places()[id]||{};did=new Set(p.d||[]);ticks=new Set(p.
 const forget=id=>{try{const p=places();delete p[id];localStorage.setItem(KEY,JSON.stringify(p))}catch{}};
 function method(r){
   const has=r.steps.some(s=>s[0]!=='#'),amounts=r.steps.some(s=>/\{[^{}]+\}/.test(s));
-  return `<div class="mhead"><h3>Method</h3>${has?`<div class="row"><button type="button" data-a="clear" ${did.size||ticks.size?'':'hidden'}>Clear ticks</button><button type="button" data-a="cook">Cooking mode</button></div>`:''}</div>
+  return `<div class="mhead"><h3>Method</h3>${has?`<div class="row"><button type="button" data-a="clear" ${did.size||ticks.size?'':'hidden'}>Clear ticks</button><button type="button" data-a="cook">Cooking mode</button></div>`:''}</div>${has?`<p class="soft hint">Tap a number when it's done${r.steps.some(x=>x[0]!=='#'&&rich(x,'').includes('data-time'))?', or a time to start a timer':''}.</p>`:''}
   ${factor!==1?`<div style="font-size:15px;margin-top:8px" class="soft">${amounts?'Highlighted amounts follow your servings. Times and tin sizes are still for the original quantity.':'Amounts, times and tin sizes mentioned in the method are still for the original quantity.'}</div>`:''}
   ${sections(r).map((x,k)=>{const body=x.items.map((q,j)=>{const[a,b]=parts(q.s),l=short(q.s);return`<div class="st ${did.has(q.i)?'done':''}"><button type="button" class="num" data-s="${q.i}" aria-pressed="${did.has(q.i)}" aria-label="Step ${j+1} done">${did.has(q.i)?'✓':j+1}</button><div class="tx">${a?`<h4>${rich(a,l)}</h4>${b?`<div class="dt">${rich(b,l)}</div>`:''}`:`<div class="solo">${rich(b,l)}</div>`}</div></div>`}).join('');return x.name?`<details class="sec" data-k="${k}" ${folded.has(k)?'':'open'}><summary><span>${esc(x.name)}</span><small>${count(x)}</small></summary>${body}</details>`:`<div>${body}</div>`}).join('')||'<p class="soft">None written down yet.</p>'}`}
+$('view').addEventListener('change',e=>{if(e.target.id!=='units')return;units=e.target.value;try{localStorage.setItem('recipe-units',units)}catch{}detail();$('units').focus()});
 $('view').addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k==null)return;e.target.open?folded.delete(+k):folded.add(+k);keep()},true);
 function tickStep(r,i,on){on?did.add(i):did.delete(i);keep();
   const b=$('view').querySelector(`[data-s="${i}"]`);if(!b)return;const st=b.closest('.st'),x=sections(r),k=x.findIndex(q=>q.items.some(z=>z.i===i));
@@ -407,10 +408,9 @@ function detail(){
   $('view').innerHTML=`<div class="row" style="justify-content:space-between"><button type="button" data-a="back">Back to all recipes</button><div class="row">${signed()?`<button type="button" data-a="fav" aria-pressed="${r.fav}">${r.fav?'Remove from favourites':'Add to favourites'}</button>`:''}${!canEdit()?'':`<button type="button" data-a="edit">Edit</button>`}${!canEdit()?'':confirmDel?'<button type="button" class="go" data-a="del2">Delete for good</button><button type="button" data-a="keep">Keep it</button>':'<button type="button" class="plain" data-a="del">Delete</button>'}</div></div>
   <p id="vMsg" role="status"></p>
   <div class="hero grain" style="background:${CATS[r.category][1]};color:${CATS[r.category][2]}">${pic(r.category,r.photo)}<div><span class="soft">${esc(CATS[r.category][0])}</span><h2>${esc(r.title)}</h2>${facts.length?`<p class="facts">${facts.map(f=>`<span>${f[0]} <b>${f[1]}</b></span>`).join('')}</p>`:''}${r.source?`<p class="soft" style="margin:0;overflow-wrap:anywhere">From ${link?`<a href="${esc(r.source)}" style="color:inherit">${esc(r.source)}</a>`:esc(r.source)}</p>`:''}</div></div>
-  <div class="cook"><div class="ing"><h3>Ingredients</h3><div class="step2"><button type="button" data-a="less" aria-label="Make less">−</button><span>${amt?`Makes <b>${amt}</b> ${esc(r.unit||'servings')}`:`<b>${+factor.toFixed(2)}×</b> the recipe`}</span><button type="button" data-a="more" aria-label="Make more">+</button></div>
-  <div class="unit" role="group" aria-label="Measures">${[['own','Original'],['metric','Metric'],['us','US']].map(([u,n])=>`<button type="button" data-u="${u}" aria-pressed="${units===u}">${n}</button>`).join('')}</div>${units==='own'?'':'<p style="margin:0 0 8px;font-size:15px">Converted amounts are rounded. For baking, Original is the most exact.</p>'}
+  <div class="cook"><div class="ing"><h3>Ingredients</h3><div class="step2"><button type="button" data-a="less" aria-label="Make less">−</button><span>${amt?`Makes <b>${amt}</b> ${esc(r.unit||'servings')}`:`<b>${+factor.toFixed(2)}×</b> the recipe`}</span><button type="button" data-a="more" aria-label="Make more">+</button><label class="unit"><span class="sr">Measures</span><select id="units">${[['own','Original'],['metric','Metric'],['us','US']].map(([u,n])=>`<option value="${u}" ${units===u?'selected':''}>${n}</option>`).join('')}</select></label></div>
   ${r.ingredients.map((s,i)=>s[0]==='#'?`<h4>${esc(s.replace(/^#+\s*/,''))}</h4>`:`<label><input type="checkbox" data-t="${i}" ${ticks.has(i)?'checked':''}><span>${esc(inUnits(s,factor))}</span></label>`).join('')||'<p class="soft">None written down yet.</p>'}
-  <div style="margin-top:14px"><button type="button" data-a="copy">Copy ingredients</button></div></div>
+  ${units==='own'?'':'<p class="soft" style="margin:8px 0 0;font-size:15px">Rounded from the original</p>'}<div style="margin-top:14px"><button type="button" data-a="copy">Copy ingredients</button></div></div>
   <div class="steps">${method(r)}
   ${r.notes?`<h3 style="margin-top:28px">Notes</h3><div class="pre" style="margin-top:8px">${esc(r.notes)}</div>`:''}
   ${canEdit()&&r.images.length?`<h3 style="margin-top:28px">Original screenshot${r.images.length>1?'s':''}</h3><div class="orig" id="orig"></div>`:''}</div></div>`;
@@ -419,7 +419,6 @@ function detail(){
 $('view').onclick=async e=>{
   const t=e.target.closest('[data-t]');if(t){const i=+t.dataset.t;t.checked?ticks.add(i):ticks.delete(i);keep();const c=$('view').querySelector('[data-a=clear]');if(c)c.hidden=!(did.size||ticks.size);return}
   const sb=e.target.closest('[data-s]');if(sb){const q=recipes.find(x=>x.id===cur),i=+sb.dataset.s;if(q)tickStep(q,i,!did.has(i));return}
-  const ub=e.target.closest('[data-u]');if(ub){units=ub.dataset.u;try{localStorage.setItem('recipe-units',units)}catch{}detail();$('view').querySelector(`[data-u=${units}]`)?.focus();return}
   const a=e.target.closest('[data-a]')?.dataset.a,r=recipes.find(x=>x.id===cur);if(!a)return;
   if(a==='back')return go('home');if(!r)return;
   const step=d=>{if(r.servings){const v=r.servings*factor+d;if(v>=1)factor=v/r.servings}else factor=Math.max(.5,factor+d*.5);keep();detail();$('view').querySelector(`[data-a=${a}]`).focus()};
